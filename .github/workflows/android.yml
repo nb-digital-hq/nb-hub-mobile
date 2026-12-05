@@ -1,0 +1,57 @@
+name: Build Android
+
+on:
+  workflow_call:
+    inputs:
+      ediciones:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: NB Hub para resolver las dependencias de Cargo
+        run: git clone --depth 1 https://github.com/nb-digital-hq/nb-hub.git ../NB_Hub
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: cargo install cargo-ndk --version 4.1.2 --locked
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      # cargo-ndk necesita saber dónde está el NDK; el ejecutor trae uno.
+      - name: NB Mesh nativo
+        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" dart run tool/mesh_nativo.dart
+      - run: dart run build_runner build --delete-conflicting-outputs
+      # Sin android/key.properties Gradle firma con la clave de depuracion: la
+      # clave de publicacion nunca esta en la CI.
+      - name: APK de publicacion
+        run: flutter build apk --release --split-per-abi
+      - name: APK de tienda
+        if: inputs.ediciones
+        run: |
+          mkdir -p salida/directa salida/tienda
+          cp build/app/outputs/flutter-apk/app-*-release.apk salida/directa/
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk salida/directa/
+          flutter build apk --release --dart-define=NB_STORE=true
+          cp build/app/outputs/flutter-apk/app-release.apk salida/tienda/
+      - uses: actions/upload-artifact@v4
+        if: inputs.ediciones
+        with:
+          name: android-para-qa
+          path: salida/
+          if-no-files-found: error

@@ -1,0 +1,5 @@
+# Canal estable con los tres destinos de Android que empaqueta la app.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+targets = ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"]

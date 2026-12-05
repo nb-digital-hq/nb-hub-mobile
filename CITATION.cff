@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+title: "NB Hub Mobile"
+abstract: >-
+  The NB Digital suite hub on the phone: see which suite apps are installed, open them, and read NB Mesh
+  invitations from your PC, with no account, no cloud and no telemetry.
+type: software
+authors:
+  - name: "NB Digital"
+  - name: "The NB Hub Mobile Authors"
+version: "1.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/nb-digital-hq/nb-hub-mobile"
+keywords:
+  - launcher
+  - local-first
+  - privacy
+  - flutter
+  - android
+date-released: 2026-12-03

@@ -1,0 +1,4 @@
+<full-backup-content>
+    <exclude domain="file" path="perfil_avatar" />
+    <exclude domain="file" path="perfil_avatar.tmp" />
+</full-backup-content>

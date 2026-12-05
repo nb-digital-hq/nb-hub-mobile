@@ -1,0 +1,49 @@
+name: nb_hub_mobile
+description: "NB Hub Mobile: el centro de la suite NB Digital en el teléfono."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Estado y navegación, como en el resto de apps móviles de la suite.
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.4
+  # Persistencia local (preferencias y vínculos), SQLite empaquetado.
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  sqlite3: ^3.9.1
+  path_provider: ^2.1.6
+  image_picker: ^1.1.2
+  # Cadenas UTF-8 para la ABI de C del NB Mesh nativo (native/).
+  ffi: ^2.1.0
+  characters: ^1.4.0
+  # Lector QR local para las invitaciones de NB Mesh; sin servicios externos.
+  flutter_zxing: ^3.1.1
+  material_ui: ^1.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.17.1
+  drift_dev: ^2.35.3
+
+flutter:
+  uses-material-design: true
+  # El logotipo oficial de la suite; el SVG es la fuente y no se empaqueta.
+  assets:
+    - assets/images/logo.png
+    - assets/images/apps/
+  fonts:
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope.ttf

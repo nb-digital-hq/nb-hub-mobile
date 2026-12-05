@@ -1,0 +1,84 @@
+name: CI
+
+# Ningún cambio entra en main sin pasar por aquí. Ver docs/developer/testing.md
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+
+jobs:
+  procedencia:
+    name: Procedencia y convenciones
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Declaracion de origen (DCO) y Conventional Commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          patron='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore)(\([a-z0-9._/-]+\))?!?: .+'
+          fallo=0
+          for c in $(git rev-list "$BASE".."$HEAD"); do
+            if ! git log -1 --format=%B "$c" | grep -qiE '^Signed-off-by: .+ <.+@.+>'; then
+              echo "::error::El commit $c no lleva Signed-off-by."
+              fallo=1
+            fi
+            asunto=$(git log -1 --format=%s "$c")
+            case "$asunto" in "Merge "*|"Revert "*) continue ;; esac
+            if ! echo "$asunto" | grep -qE "$patron"; then
+              echo "::error::Asunto fuera de convencion en $c: $asunto"
+              fallo=1
+            fi
+          done
+          exit $fallo
+
+  verificacion:
+    name: Verificacion
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # La prueba de interoperabilidad vincula el teléfono con el nodo real de
+      # NB Hub: su código va al lado, como en el equipo de desarrollo.
+      - name: NB Hub para la prueba de interoperabilidad
+        run: git clone --depth 1 https://github.com/nb-digital-hq/nb-hub.git ../NB_Hub
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - name: Formato
+        run: |
+          dart format --output=none --set-exit-if-changed lib test tool
+          cargo fmt --manifest-path native/Cargo.toml --all -- --check
+      - name: Analisis
+        run: |
+          flutter analyze
+          cargo clippy --manifest-path native/Cargo.toml --locked --all-targets -- -D warnings
+      - name: Pruebas
+        run: |
+          flutter test
+          cargo test --manifest-path native/Cargo.toml --locked
+      - name: Guardianes
+        run: dart run tool/guardianes/todos.dart
+
+  android:
+    name: Android
+    uses: ./.github/workflows/android.yml

@@ -1,0 +1,14 @@
+name: Ediciones
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android
+    uses: ./.github/workflows/android.yml
+    with:
+      ediciones: true
