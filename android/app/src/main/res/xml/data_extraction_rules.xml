@@ -1,0 +1,10 @@
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="perfil_avatar" />
+        <exclude domain="file" path="perfil_avatar.tmp" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="perfil_avatar" />
+        <exclude domain="file" path="perfil_avatar.tmp" />
+    </device-transfer>
+</data-extraction-rules>
